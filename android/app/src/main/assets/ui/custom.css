@@ -1,0 +1,16 @@
+/* ==========================================================
+   custom.css — تعديلات الشكل الخاصة فيك
+   أي شي تكتبه هنا يغلب على style.css. أمثلة:
+   ========================================================== */
+
+/* خلي العداد على اليمين والبطاقات على اليسار:
+.dash { grid-template-areas: "hero side" "dock dock"; grid-template-columns: minmax(0,1.7fr) minmax(0,1fr); }
+*/
+
+/* لون خاص فيك بدل الثيمات الجاهزة:
+:root[data-theme] { --accent: #00e5ff; --accent-2: #0066ff; --glow: rgba(0,229,255,.25); }
+*/
+
+/* خلفية صورة (حط الصورة bg.jpg جنب الملفات):
+body { background: url("bg.jpg") center / cover no-repeat; }
+*/

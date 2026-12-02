@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="emerald">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>MyDash</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="custom.css">
+</head>
+<body>
+
+<main class="dash" id="dash">
+
+  <!-- ===== المربع الكبير: العداد أو الخريطة/التطبيق ===== -->
+  <section class="hero card" id="hero">
+    <div class="hero-bar">
+      <div class="seg" role="tablist">
+        <button class="seg-btn" data-view="speed" id="tabSpeed">العداد</button>
+        <button class="seg-btn" data-view="panel" id="tabPanel">الخريطة</button>
+      </div>
+      <div class="hero-tools" id="panelTools">
+        <button class="icon-btn" id="pBack" title="رجوع">&#x2192;</button>
+        <button class="icon-btn" id="pHome" title="الصفحة الأولى">&#x2302;</button>
+        <button class="icon-btn" id="pFull" title="ملء الشاشة">&#x26F6;</button>
+      </div>
+    </div>
+
+    <div class="hero-body">
+      <!-- العداد -->
+      <div class="view" id="speedView">
+        <svg class="gauge" id="gauge" viewBox="0 0 300 300" aria-hidden="true">
+          <defs>
+            <linearGradient id="gGrad" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0" stop-color="var(--accent-2)"/>
+              <stop offset="1" stop-color="var(--accent)"/>
+            </linearGradient>
+          </defs>
+          <g id="ticks"></g>
+          <path id="arcBg" class="arc-bg"/>
+          <path id="arcVal" class="arc-val" stroke="url(#gGrad)"/>
+          <g id="tickLabels"></g>
+        </svg>
+        <div class="speed-readout">
+          <div class="speed-num" id="speedNum">0</div>
+          <div class="speed-unit">كم/س</div>
+          <div class="speed-status" id="gpsStatus">بانتظار GPS…</div>
+        </div>
+      </div>
+
+      <!-- المربع: صفحة ويب أو تطبيق -->
+      <div class="view" id="panelView" hidden>
+        <div class="panel-host" id="panelHost">
+          <!-- في الجهاز: يطلع فوق هذا المكان متصفح صغير من التطبيق نفسه -->
+          <div class="panel-placeholder" id="panelPlaceholder"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== البطاقات الجانبية ===== -->
+  <aside class="side" id="side">
+    <section class="card clock-card" data-card="clock">
+      <div class="time" id="time">--:--</div>
+      <div class="date">
+        <span id="dateG"></span>
+        <span class="dot">•</span>
+        <span id="dateH"></span>
+      </div>
+    </section>
+
+    <section class="card weather-card" data-card="weather">
+      <div class="w-icon" id="wIcon">🌡️</div>
+      <div class="w-main">
+        <div class="w-temp" id="wTemp">--°</div>
+        <div class="w-desc" id="wDesc">الطقس</div>
+      </div>
+      <div class="w-city" id="wCity"></div>
+    </section>
+
+    <section class="card prayer-card" data-card="prayer">
+      <div class="p-next">
+        <div class="p-label">الصلاة القادمة</div>
+        <div class="p-name" id="pName">—</div>
+        <div class="p-time" id="pTime">--:--</div>
+        <div class="p-left" id="pLeft"></div>
+      </div>
+      <ul class="p-list" id="pList"></ul>
+    </section>
+  </aside>
+
+  <!-- ===== الشريط السفلي ===== -->
+  <nav class="dock card" id="dock">
+    <button class="dock-btn dock-fixed" id="btnApps" title="كل التطبيقات">
+      <span class="grid-ico"><i></i><i></i><i></i><i></i></span>
+    </button>
+    <div class="dock-apps" id="dockApps"></div>
+    <button class="dock-btn dock-fixed" id="btnSettings" title="الإعدادات">
+      <span class="gear">&#x2699;</span>
+    </button>
+  </nav>
+</main>
+
+<!-- ===== كل التطبيقات ===== -->
+<div class="sheet" id="appsSheet" hidden>
+  <div class="sheet-head">
+    <input class="search" id="appSearch" placeholder="ابحث عن تطبيق…" autocomplete="off">
+    <button class="icon-btn" data-close>&#x2715;</button>
+  </div>
+  <div class="apps-grid" id="appsGrid"></div>
+</div>
+
+<!-- ===== اختيار تطبيق (للمربع أو للشريط) ===== -->
+<div class="sheet" id="pickSheet" hidden>
+  <div class="sheet-head">
+    <div class="sheet-title" id="pickTitle">اختر</div>
+    <input class="search" id="pickSearch" placeholder="ابحث…" autocomplete="off">
+    <button class="btn" id="pickDone">تم</button>
+  </div>
+  <div class="apps-grid" id="pickGrid"></div>
+</div>
+
+<!-- ===== الإعدادات ===== -->
+<div class="sheet" id="settingsSheet" hidden>
+  <div class="sheet-head">
+    <div class="sheet-title">الإعدادات</div>
+    <button class="icon-btn" data-close>&#x2715;</button>
+  </div>
+  <div class="settings">
+
+    <div class="group">
+      <h3>الشكل</h3>
+      <div class="row">
+        <label>اللون</label>
+        <div class="swatches" id="themeSwatches"></div>
+      </div>
+      <div class="row">
+        <label>البطاقات الظاهرة</label>
+        <div class="chips" id="cardChips"></div>
+      </div>
+      <div class="row">
+        <label>أقصى سرعة في العداد</label>
+        <select id="speedMax">
+          <option value="160">160</option><option value="200">200</option>
+          <option value="240">240</option><option value="280">280</option>
+        </select>
+      </div>
+      <div class="row">
+        <label>نظام الساعة</label>
+        <select id="clockFmt"><option value="12">12 ساعة</option><option value="24">24 ساعة</option></select>
+      </div>
+      <div class="row">
+        <label>إخفاء أشرطة النظام</label>
+        <input type="checkbox" class="toggle" id="immersive">
+      </div>
+    </div>
+
+    <div class="group">
+      <h3>المربع الكبير (بدل الخريطة)</h3>
+      <div class="row">
+        <label>يعرض</label>
+        <select id="panelType">
+          <option value="web">صفحة ويب داخل المربع</option>
+          <option value="app">تطبيق مثبت (يفتح في مكان المربع)</option>
+        </select>
+      </div>
+      <div class="row" data-show="web">
+        <label>الصفحة</label>
+        <div class="chips" id="urlPresets"></div>
+      </div>
+      <div class="row" data-show="web">
+        <label>رابط خاص</label>
+        <input type="url" id="panelUrl" placeholder="https://..." dir="ltr">
+      </div>
+      <div class="row" data-show="web">
+        <label>وضع سطح المكتب</label>
+        <input type="checkbox" class="toggle" id="panelDesktop">
+      </div>
+      <div class="row" data-show="app">
+        <label>التطبيق</label>
+        <button class="btn" id="pickPanelApp">اختر تطبيق…</button>
+      </div>
+      <div class="row">
+        <label>اسم الزر</label>
+        <input type="text" id="panelLabel" placeholder="الخريطة">
+      </div>
+    </div>
+
+    <div class="group">
+      <h3>الشريط السفلي</h3>
+      <div class="row">
+        <label>التطبيقات في الشريط</label>
+        <button class="btn" id="pickDock">اختر التطبيقات…</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <h3>الموقع (للطقس ومواقيت الصلاة)</h3>
+      <div class="row">
+        <label>المدينة</label>
+        <select id="city"></select>
+      </div>
+      <div class="row">
+        <label>طريقة حساب الصلاة</label>
+        <select id="prayerMethod">
+          <option value="4">أم القرى</option>
+          <option value="3">رابطة العالم الإسلامي</option>
+          <option value="5">الهيئة المصرية</option>
+          <option value="8">الخليج</option>
+          <option value="9">الكويت</option>
+          <option value="10">قطر</option>
+        </select>
+      </div>
+      <div class="row">
+        <button class="btn ghost" id="btnLocPerm">صلاحية الموقع</button>
+        <button class="btn ghost" id="btnLocSettings">إعدادات الموقع</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <h3>مصدر الواجهة (للتعديل)</h3>
+      <p class="hint">
+        الواجهة ملفات HTML. تقدر تخلي التطبيق يقرأها من مجلد على الجهاز
+        <code dir="ltr">/sdcard/MyDash/ui</code>
+        أو من رابط على الإنترنت، وتعدّل عليها بدون إعادة بناء التطبيق.
+      </p>
+      <div class="row">
+        <label>المصدر</label>
+        <select id="uiSource">
+          <option value="assets">الواجهة الأصلية (داخل التطبيق)</option>
+          <option value="folder">مجلد على الجهاز</option>
+          <option value="url">رابط</option>
+        </select>
+      </div>
+      <div class="row" data-src="url">
+        <label>الرابط</label>
+        <input type="url" id="uiUrl" placeholder="https://username.github.io/mydash/" dir="ltr">
+      </div>
+      <div class="row">
+        <button class="btn ghost" id="btnStorage">صلاحية الملفات</button>
+        <button class="btn ghost" id="btnExport">انسخ الواجهة للمجلد</button>
+        <button class="btn" id="btnApplySource">تطبيق وإعادة تحميل</button>
+      </div>
+      <div class="row">
+        <button class="btn ghost danger" id="btnReset">رجوع للواجهة الأصلية</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <h3>النظام</h3>
+      <div class="row">
+        <button class="btn ghost" id="btnHome">اجعلها الواجهة الرئيسية</button>
+        <button class="btn ghost" id="btnSysSettings">إعدادات الجهاز</button>
+        <button class="btn ghost" id="btnReload">إعادة تحميل</button>
+      </div>
+      <pre class="info" id="sysInfo" dir="ltr"></pre>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="app.js"></script>
+<script src="custom.js"></script>
+</body>
+</html>
